@@ -12,4 +12,9 @@ else
     echo "entrypoint: config.js script tag not found in index.html, skipping cache busting" >&2
 fi
 
+# Use PORT env var (Render sets this to 10000) or default to 8080
+LISTEN_PORT=${PORT:-8080}
+sed -i "s|listen 8080|listen ${LISTEN_PORT}|g" /etc/nginx/conf.d/default.conf
+sed -i "s|listen \[::\]:8080|listen [::]:${LISTEN_PORT}|g" /etc/nginx/conf.d/default.conf
+
 exec nginx -g "daemon off;"
