@@ -31,17 +31,3 @@ EXPOSE 8080
 RUN chmod +x /usr/local/bin/entrypoint
 
 CMD [ "/usr/local/bin/entrypoint" ]
-
-FROM oven/bun:1 AS dev
-
-WORKDIR /app
-
-COPY package.json bun.lock ./
-
-RUN bun install --frozen-lockfile
-
-COPY . .
-
-EXPOSE 5173
-
-CMD ["bun", "run", "dev"]
