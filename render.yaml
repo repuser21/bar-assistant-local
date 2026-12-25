@@ -1,0 +1,61 @@
+services:
+  # Meilisearch — full-text search engine
+  - type: web
+    name: bar-meilisearch
+    runtime: image
+    image:
+      url: getmeili/meilisearch:v1.13
+    plan: free
+    envVars:
+      - key: MEILI_NO_ANALYTICS
+        value: "true"
+      - key: MEILI_ENV
+        value: production
+      - key: MEILI_MASTER_KEY
+        generateValue: true
+      - key: MEILI_HTTP_ADDR
+        value: "0.0.0.0:10000"
+
+  # Bar Assistant API server (Laravel/PHP)
+  - type: web
+    name: bar-assistant
+    runtime: docker
+    dockerfilePath: ./Dockerfile.bar-assistant
+    plan: free
+    envVars:
+      - key: MEILISEARCH_KEY
+        fromService:
+          type: web
+          name: bar-meilisearch
+          envVarKey: MEILI_MASTER_KEY
+      # Set these manually in Render dashboard after first deploy:
+      # APP_URL = https://bar-assistant-xxxx.onrender.com
+      # MEILISEARCH_HOST = https://bar-meilisearch-xxxx.onrender.com
+
+  # Storage server (Bun/SQLite — memberships, photos, POS, etc.)
+  - type: web
+    name: bar-storage
+    runtime: docker
+    dockerfilePath: ./storage-server/Dockerfile
+    dockerContext: ./storage-server
+    plan: free
+
+  # Client (Vue 3 + nginx)
+  - type: web
+    name: bar-client
+    runtime: docker
+    dockerfilePath: ./client/Dockerfile
+    dockerContext: ./client
+    dockerTarget: prod
+    plan: free
+    envVars:
+      - key: DEFAULT_LOCALE
+        value: en-US
+      - key: SALT_RIM_ENV
+        value: production
+      - key: ALLOW_REGISTRATION
+        value: "true"
+      # Set these manually in Render dashboard after first deploy:
+      # API_URL = https://bar-assistant-xxxx.onrender.com
+      # MEILISEARCH_URL = https://bar-meilisearch-xxxx.onrender.com
+      # STORAGE_URL = https://bar-storage-xxxx.onrender.com

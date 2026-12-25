@@ -1,0 +1,37 @@
+# Environment files with secrets
+.env
+.env.production
+.env.local
+
+# SQLite databases
+storage-server/storage.db
+storage-server/storage.db-shm
+storage-server/storage.db-wal
+
+# Node/Bun
+node_modules/
+client/node_modules/
+storage-server/node_modules/
+
+# Build output
+client/dist/
+
+# PHP/Laravel
+server/vendor/
+server/storage/logs/
+server/storage/framework/cache/
+server/storage/framework/sessions/
+server/storage/framework/views/
+server/.env
+
+# Zip archives
+*.zip
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

@@ -1,0 +1,13 @@
+FROM barassistant/server:v6
+
+COPY server/app /var/www/cocktails/app
+COPY server/src /var/www/cocktails/src
+COPY server/routes /var/www/cocktails/routes
+COPY server/database /var/www/cocktails/database
+COPY server/config /var/www/cocktails/config
+
+ENV CACHE_DRIVER=file
+ENV SESSION_DRIVER=file
+ENV ALLOW_REGISTRATION=true
+
+EXPOSE 8080

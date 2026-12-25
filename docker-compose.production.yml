@@ -1,0 +1,80 @@
+volumes:
+  bar_data:
+  meilisearch_data:
+  storage_data:
+
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    environment:
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=$MEILI_MASTER_KEY
+      - MEILI_ENV=production
+    restart: unless-stopped
+    volumes:
+      - meilisearch_data:/meili_data
+    ports:
+      - "8081:7700"
+
+  redis:
+    image: redis
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+    restart: unless-stopped
+
+  bar-assistant:
+    image: barassistant/server:v6
+    depends_on:
+      - meilisearch
+      - redis
+    environment:
+      - APP_URL=$API_URL
+      - MEILISEARCH_KEY=$MEILI_MASTER_KEY
+      - MEILISEARCH_HOST=http://meilisearch:7700
+      - REDIS_HOST=redis
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - ALLOW_REGISTRATION=$ALLOW_REGISTRATION
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    volumes:
+      - bar_data:/var/www/cocktails/storage/bar-assistant
+      - ./server/app:/var/www/cocktails/app
+      - ./server/src:/var/www/cocktails/src
+      - ./server/routes:/var/www/cocktails/routes
+      - ./server/database:/var/www/cocktails/database
+      - ./server/config:/var/www/cocktails/config
+
+  storage-server:
+    build:
+      context: ./storage-server
+      dockerfile: Dockerfile
+    environment:
+      - DB_PATH=/data/storage.db
+      - PORT=8083
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    volumes:
+      - storage_data:/data
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: prod
+    depends_on:
+      - bar-assistant
+      - meilisearch
+      - storage-server
+    environment:
+      - API_URL=$API_URL
+      - MEILISEARCH_URL=$MEILISEARCH_URL
+      - STORAGE_URL=$STORAGE_URL
+      - DEFAULT_LOCALE=en-US
+      - SALT_RIM_ENV=production
+      - ALLOW_REGISTRATION=$ALLOW_REGISTRATION
+    restart: unless-stopped
+    ports:
+      - "80:8080"

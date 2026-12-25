@@ -1,0 +1,57 @@
+volumes:
+  bar_data:
+  meilisearch_data:
+
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    environment:
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=$MEILI_MASTER_KEY
+      - MEILI_ENV=production
+    restart: unless-stopped
+    volumes:
+      - meilisearch_data:/meili_data
+    ports:
+      - "8081:7700"
+
+  redis:
+    image: redis
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+    restart: unless-stopped
+
+  bar-assistant:
+    image: barassistant/server:v6
+    depends_on:
+      - meilisearch
+      - redis
+    environment:
+      - APP_URL=$API_URL
+      - MEILISEARCH_KEY=$MEILI_MASTER_KEY
+      - MEILISEARCH_HOST=http://meilisearch:7700
+      - REDIS_HOST=redis
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - ALLOW_REGISTRATION=true
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    volumes:
+      - bar_data:/var/www/cocktails/storage/bar-assistant
+      - ./server/app:/var/www/cocktails/app
+      - ./server/src:/var/www/cocktails/src
+      - ./server/routes:/var/www/cocktails/routes
+      - ./server/database:/var/www/cocktails/database
+      - ./server/config:/var/www/cocktails/config
+
+  salt-rim:
+    image: barassistant/salt-rim:v5
+    depends_on:
+      - bar-assistant
+    environment:
+      - API_URL=$API_URL
+      - MEILISEARCH_URL=$MEILISEARCH_URL
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
