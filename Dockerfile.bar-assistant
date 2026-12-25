@@ -6,8 +6,6 @@ COPY server/routes /var/www/cocktails/routes
 COPY server/database /var/www/cocktails/database
 COPY server/config /var/www/cocktails/config
 
-COPY docker-entrypoint-render.sh /usr/local/bin/docker-entrypoint-render.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint-render.sh
 
 ENV CACHE_DRIVER=file
 ENV SESSION_DRIVER=file
