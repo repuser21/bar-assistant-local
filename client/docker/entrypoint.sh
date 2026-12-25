@@ -14,7 +14,7 @@ fi
 
 # Use PORT env var (Render sets this to 10000) or default to 8080
 LISTEN_PORT=${PORT:-8080}
-sed -i "s|listen 8080|listen ${LISTEN_PORT}|g" /etc/nginx/conf.d/default.conf
-sed -i "s|listen \[::\]:8080|listen [::]:${LISTEN_PORT}|g" /etc/nginx/conf.d/default.conf
+sed "s|listen 8080|listen ${LISTEN_PORT}|g; s|listen \[::\]:8080|listen [::]:${LISTEN_PORT}|g" /etc/nginx/conf.d/default.conf > /tmp/default.conf
+cp /tmp/default.conf /etc/nginx/conf.d/default.conf
 
 exec nginx -g "daemon off;"
