@@ -107,15 +107,16 @@ export function useServerStorage<T>(storeKey: StoreKey) {
   return { load, save };
 }
 
+export interface Photo {
+  id: string;
+  ingredient_id: number;
+  type: "open" | "closed";
+  timestamp: string;
+  dataUrl: string;
+  notes: string;
+}
+
 export function usePhotoStorage() {
-  interface Photo {
-    id: string;
-    ingredient_id: number;
-    type: "open" | "closed";
-    timestamp: string;
-    dataUrl: string;
-    notes: string;
-  }
 
   async function loadPhotos(): Promise<Photo[]> {
     try {
