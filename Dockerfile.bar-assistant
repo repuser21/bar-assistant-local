@@ -7,6 +7,9 @@ COPY server/database /var/www/cocktails/database
 COPY server/config /var/www/cocktails/config
 
 
+COPY docker/bar-assistant-entrypoint.sh /var/www/cocktails/custom-entrypoint.sh
+RUN chmod +x /var/www/cocktails/custom-entrypoint.sh
+
 ENV CACHE_DRIVER=file
 ENV SESSION_DRIVER=file
 ENV QUEUE_CONNECTION=sync
@@ -15,3 +18,5 @@ ENV APP_DEBUG=true
 ENV APP_URL=https://bar-assistant-8cdp.onrender.com
 
 EXPOSE 8080
+
+CMD ["/var/www/cocktails/custom-entrypoint.sh"]
