@@ -11,6 +11,7 @@ use Kami\Cocktail\Models\Bar;
 use Kami\Cocktail\Models\User;
 use Kami\Cocktail\Models\Glass;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
@@ -120,8 +121,40 @@ class FromDataPack
         return true;
     }
 
+    private function ensureTasteDescriptorsSchema(): void
+    {
+        if (!Schema::hasColumn('taste_descriptors', 'bar_id')) {
+            Schema::dropIfExists('ingredient_review_taste_descriptor');
+            Schema::dropIfExists('taste_descriptors');
+
+            Schema::create('taste_descriptors', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->id();
+                $table->foreignId('bar_id')->constrained()->onDelete('cascade');
+                $table->string('name');
+                $table->string('normalized_name');
+                $table->string('group')->nullable();
+                $table->timestamps();
+                $table->unique(['bar_id', 'normalized_name']);
+            });
+
+            Schema::create('ingredient_review_taste_descriptor', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->foreignId('ingredient_review_id')->constrained()->onDelete('cascade');
+                $table->foreignId('taste_descriptor_id')->constrained()->onDelete('cascade');
+                $table->unique(['ingredient_review_id', 'taste_descriptor_id']);
+            });
+        } elseif (!Schema::hasColumn('taste_descriptors', 'group')) {
+            Schema::table('taste_descriptors', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->string('group')->nullable()->after('normalized_name');
+            });
+        }
+    }
+
     private function importBaseData(string $tableName, string $filepath, int $barId): void
     {
+        if ($tableName === 'taste_descriptors') {
+            $this->ensureTasteDescriptorsSchema();
+        }
+
         if ($fileContents = file_get_contents($filepath)) {
             $data = json_decode($fileContents, true);
         } else {
