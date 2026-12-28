@@ -12,5 +12,6 @@ ENV SESSION_DRIVER=file
 ENV QUEUE_CONNECTION=sync
 ENV ALLOW_REGISTRATION=true
 ENV APP_DEBUG=true
+ENV APP_URL=https://bar-assistant-8cdp.onrender.com
 
 EXPOSE 8080
