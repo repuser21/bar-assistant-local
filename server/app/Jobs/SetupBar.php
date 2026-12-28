@@ -12,6 +12,7 @@ use Kami\Cocktail\External\BarOptionsEnum;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Kami\Cocktail\External\Import\FromDataPack;
+use Illuminate\Support\Facades\Log;
 
 class SetupBar implements ShouldQueue
 {
@@ -34,6 +35,16 @@ class SetupBar implements ShouldQueue
     {
         $dataDisk = Storage::disk('data-files');
 
-        $import->process($dataDisk, $this->barId, $this->userId, $this->barOptions);
+        try {
+            $import->process($dataDisk, $this->barId, $this->userId, $this->barOptions);
+        } catch (\Throwable $e) {
+            Log::error('SetupBar failed: ' . $e->getMessage(), [
+                'barId' => $this->barId,
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
     }
 }
