@@ -3,7 +3,7 @@ set -e
 
 db_file="/var/www/cocktails/storage/bar-assistant/database.ba3.sqlite"
 
-echo "[CUSTOM] Entrypoint running..."
+echo "[CUSTOM] Entrypoint running (v2 - forced redeploy)..."
 echo "[CUSTOM] DB path: $db_file"
 
 # Force fresh database so our custom migrations always run cleanly.
