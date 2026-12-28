@@ -9,6 +9,7 @@ COPY server/config /var/www/cocktails/config
 
 ENV CACHE_DRIVER=file
 ENV SESSION_DRIVER=file
+ENV QUEUE_CONNECTION=sync
 ENV ALLOW_REGISTRATION=true
 
 EXPOSE 8080
