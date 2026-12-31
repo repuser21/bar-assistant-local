@@ -81,8 +81,9 @@ class IngredientController extends Controller
             ->where('bar_id', bar()->id)
             ->whereNotNull('origin')
             ->where('origin', '!=', '')
-            ->distinct()
-            ->orderByRaw('LOWER(origin) ASC')
+            ->selectRaw('origin, LOWER(origin) as origin_lower')
+            ->groupBy('origin')
+            ->orderBy('origin_lower')
             ->pluck('origin')
             ->map(fn ($name) => ['name' => $name]);
 
@@ -90,8 +91,9 @@ class IngredientController extends Controller
             ->where('bar_id', bar()->id)
             ->whereNotNull('distillery')
             ->where('distillery', '!=', '')
-            ->distinct()
-            ->orderByRaw('LOWER(distillery) ASC')
+            ->selectRaw('distillery, LOWER(distillery) as distillery_lower')
+            ->groupBy('distillery')
+            ->orderBy('distillery_lower')
             ->pluck('distillery')
             ->map(fn ($name) => ['name' => $name]);
 
