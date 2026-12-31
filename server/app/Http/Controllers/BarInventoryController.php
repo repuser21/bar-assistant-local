@@ -222,8 +222,8 @@ class BarInventoryController extends Controller
             abort(403);
         }
 
-        $ingredient = Ingredient::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $ingredient = Ingredient::where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->where('bar_id', $id)
             ->firstOrFail();
 

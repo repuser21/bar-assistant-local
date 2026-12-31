@@ -132,8 +132,8 @@ class IngredientController extends Controller
             'ingredientReviews.tasteDescriptors'
         )
             ->withCount('cocktails')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($q) => $q->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -320,8 +320,8 @@ class IngredientController extends Controller
     public function cocktails(Request $request, string $idOrSlug): JsonResource
     {
         $ingredient = Ingredient::with('cocktails')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($q) => $q->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -330,12 +330,12 @@ class IngredientController extends Controller
 
         $cocktailIds = DB::table('cocktail_ingredients')
             ->select('cocktail_id')
-            ->where('ingredient_id', $idOrSlug) // Matches cocktails that use the ingredient directly
+            ->where('ingredient_id', $ingredient->id)
             ->union(
                 DB::table('cocktail_ingredients')
                     ->select('cocktail_id')
                     ->join('cocktail_ingredient_substitutes', 'cocktail_ingredient_substitutes.cocktail_ingredient_id', '=', 'cocktail_ingredients.id')
-                    ->where('cocktail_ingredient_substitutes.ingredient_id', $idOrSlug) // Matches cocktails that use the ingredient as a substitute
+                    ->where('cocktail_ingredient_substitutes.ingredient_id', $ingredient->id)
             )
             ->pluck('cocktail_id');
 
@@ -357,8 +357,8 @@ class IngredientController extends Controller
     public function substitutes(Request $request, string $idOrSlug): JsonResource
     {
         $ingredient = Ingredient::with('cocktails')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($q) => $q->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -367,7 +367,7 @@ class IngredientController extends Controller
 
         $ids = DB::table('cocktail_ingredients')
             ->select('cocktail_ingredient_substitutes.ingredient_id')
-            ->where('cocktail_ingredients.ingredient_id', $idOrSlug)
+            ->where('cocktail_ingredients.ingredient_id', $ingredient->id)
             ->join('cocktail_ingredient_substitutes', 'cocktail_ingredient_substitutes.cocktail_ingredient_id', '=', 'cocktail_ingredients.id')
             ->pluck('cocktail_ingredient_substitutes.ingredient_id');
 
@@ -387,8 +387,8 @@ class IngredientController extends Controller
     public function tree(Request $request, string $idOrSlug): IngredientTreeResource
     {
         $ingredient = Ingredient::with('allChildren')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($q) => $q->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {

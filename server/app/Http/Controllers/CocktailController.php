@@ -384,8 +384,8 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function makePublic(CocktailService $cocktailService, Request $request, string $idOrSlug): Response
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $cocktail = Cocktail::where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('sharePublic', $cocktail)) {
@@ -408,8 +408,8 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function makePrivate(CocktailService $cocktailService, Request $request, string $idOrSlug): Response
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $cocktail = Cocktail::where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('edit', $cocktail)) {
@@ -441,8 +441,8 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function share(Request $request, string $idOrSlug): JsonResponse
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $cocktail = Cocktail::where('slug', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail)) {
@@ -500,7 +500,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function similar(InfrastructureCocktailService $cocktailRepo, Request $request, string $idOrSlug): JsonResource
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->with('ingredients.ingredient')->firstOrFail();
+        $cocktail = Cocktail::where('slug', $idOrSlug)->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))->with('ingredients.ingredient')->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail)) {
             abort(403);
