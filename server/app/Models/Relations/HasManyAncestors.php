@@ -28,7 +28,7 @@ class HasManyAncestors extends BaseMaterializedPathRelation
         // Save the leaf ingredient of relation as _leaf_id so we can match it later
         $this->query->select('ingredients.id as _leaf_id', 'ancestor.*')
             ->join('ingredients AS ancestor', function ($join) use ($barId) {
-                $join->on(DB::raw("instr('/' || ingredients." . $this->getPathColumn() . " || '/', '/' || ancestor.id || '/')"), '>', DB::raw('0'))
+                $join->on(DB::raw("POSITION('/' || ancestor.id || '/' IN '/' || ingredients." . $this->getPathColumn() . " || '/')"), '>', DB::raw('0'))
                     ->where('ancestor.bar_id', '=', $barId);
             })
             ->whereIn('ingredients.id', $ids)
