@@ -62,9 +62,10 @@ return new class () extends Migration {
             }
         }
 
+        // menu_ingredients: foreignId('menu_id') was created without ->constrained(),
+        // so the FK constraint does not exist — drop the column directly.
         Schema::table('menu_ingredients', function (Blueprint $table) {
-            $table->dropColumn('category_name');
-            $table->dropConstrainedForeignId('menu_id');
+            $table->dropColumn(['category_name', 'menu_id']);
         });
         Schema::table('menu_cocktails', function (Blueprint $table) {
             $table->dropColumn('category_name');
