@@ -10,6 +10,7 @@ return new class () extends Migration {
     public function up(): void
     {
         Schema::dropIfExists('ingredient_review_taste_descriptor');
+        Schema::dropIfExists('ingredient_taste_descriptor');
         Schema::dropIfExists('taste_descriptors');
 
         Schema::create('taste_descriptors', function (Blueprint $table) {
