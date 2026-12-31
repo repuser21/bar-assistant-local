@@ -169,7 +169,7 @@ final class EloquentBarInventoryRepository implements BarInventoryRepository
             ->join('ingredients', 'ingredients.id', 'complex_ingredients.main_ingredient_id')
             ->where('ingredients.bar_id', $barId->value)
             ->groupBy('main_ingredient_id')
-            ->havingRaw('MIN(ingredient_id IN ('.$placeholders.')) = 1', $inStockIngredientIds)
+            ->havingRaw('MIN((ingredient_id IN ('.$placeholders.'))::int) = 1', $inStockIngredientIds)
             ->get();
 
         foreach ($complexIngredients as $complexIngredient) {
