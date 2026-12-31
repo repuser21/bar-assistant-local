@@ -31,7 +31,7 @@ class Image extends BaseModel implements IsExternalized
             return null;
         }
 
-        return route('images.full', ['id' => $this->id], false);
+        return route('images.full', ['id' => $this->id]);
     }
 
     public function getImageThumbUrl(): ?string

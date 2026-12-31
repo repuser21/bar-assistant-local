@@ -163,7 +163,7 @@ class StatsController extends Controller
                 $query->from('cocktail_favorites')->select('cocktail_id')->where('bar_membership_id', $barMembership->id);
             })
             ->join('ingredients', 'ingredients.id', '=', 'cocktail_ingredients.ingredient_id')
-            ->groupBy('ingredient_id')
+            ->groupBy('ingredients.id', 'ingredients.slug', 'ingredients.name')
             ->orderBy('cocktails_count', 'DESC')
             ->limit($limit)
             ->get();

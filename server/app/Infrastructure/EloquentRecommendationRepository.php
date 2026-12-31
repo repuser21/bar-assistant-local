@@ -160,7 +160,7 @@ final class EloquentRecommendationRepository implements RecommendationRepository
             ->selectRaw('ingredients.id, ingredients.name, COUNT(cocktail_ingredients.cocktail_id) AS total')
             ->join('ingredients', 'ingredients.id', '=', 'cocktail_ingredients.ingredient_id')
             ->whereIn('cocktail_ingredients.cocktail_id', $preferredCocktailIds)
-            ->groupBy('ingredients.id')
+            ->groupBy('ingredients.id', 'ingredients.name')
             ->limit($limit)
             ->get();
 

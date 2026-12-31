@@ -155,7 +155,7 @@ final readonly class CocktailService
             ->join('cocktails', 'cocktails.id', '=', 'ratings.rateable_id')
             ->where('rateable_type', Cocktail::class)
             ->where('cocktails.bar_id', $barId)
-            ->groupBy('rateable_id')
+            ->groupBy('rateable_id', 'cocktails.name', 'cocktails.slug')
             ->orderBy('avg_rating', 'desc')
             ->orderBy('votes', 'desc')
             ->limit($limit)

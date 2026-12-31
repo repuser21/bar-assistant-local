@@ -28,7 +28,7 @@ final readonly class IngredientService
             ->join('cocktails', 'cocktails.id', '=', 'cocktail_ingredients.cocktail_id')
             ->where('sort', 1)
             ->where('cocktails.bar_id', $barId)
-            ->groupBy('cocktail_id')
+            ->groupBy('cocktail_ingredients.ingredient_id')
             ->orderBy('cocktails.name', 'desc')
             ->get();
     }
