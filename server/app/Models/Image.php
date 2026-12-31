@@ -31,9 +31,7 @@ class Image extends BaseModel implements IsExternalized
             return null;
         }
 
-        $disk = Storage::disk($this->disk);
-
-        return $disk->url($this->file_path);
+        return route('images.full', ['id' => $this->id], false);
     }
 
     public function getImageThumbUrl(): ?string

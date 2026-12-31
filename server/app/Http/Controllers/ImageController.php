@@ -139,6 +139,47 @@ class ImageController extends Controller
         return new Response(null, 204);
     }
 
+    #[OAT\Get(path: '/images/{id}/full', tags: ['Images'], operationId: 'getFullImage', description: 'Serve the full-size image', summary: 'Get full image', parameters: [
+        new BAO\Parameters\DatabaseIdParameter(),
+    ], security: [])]
+    #[BAO\SuccessfulResponse(content: [
+        new OAT\MediaType(mediaType: 'image/webp', schema: new OAT\Schema(type: 'string', format: 'binary')),
+    ])]
+    #[BAO\NotFoundResponse]
+    public function full(int $id, ImageStorageService $imageStorage): Response
+    {
+        $dbImage = Image::findOrFail($id);
+
+        $content = stream_get_contents($imageStorage->readStream($dbImage));
+
+        $extension = pathinfo($dbImage->file_path, PATHINFO_EXTENSION);
+        $mimeTypes = [
+            'webp' => 'image/webp',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+        ];
+        $contentType = $mimeTypes[strtolower($extension)] ?? 'application/octet-stream';
+
+        if ($dbImage->updated_at) {
+            $etag = md5($dbImage->id . '-full-' . $dbImage->updated_at->format('Y-m-d H:i:s'));
+        } else {
+            $etag = md5($dbImage->id . '-full-' . $dbImage->created_at?->format('Y-m-d H:i:s'));
+        }
+
+        $notModified = isset($_SERVER['HTTP_IF_NONE_MATCH']) && $_SERVER['HTTP_IF_NONE_MATCH'] === $etag;
+        $statusCode = $notModified ? 304 : 200;
+
+        return new Response($content, $statusCode, [
+            'Content-Type' => $contentType,
+            'Content-Length' => strlen((string) $content),
+            'Etag' => $etag,
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     #[OAT\Get(path: '/images/{id}/thumb', tags: ['Images'], operationId: 'getImageThumbnail', description: 'Generate a thumbnail of a specific image', summary: 'Get thumbnail', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ], security: [])]

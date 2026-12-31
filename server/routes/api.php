@@ -80,6 +80,7 @@ Route::prefix('server')->group(function () {
 });
 
 Route::prefix('images')->group(function () {
+    Route::get('/{id}/full', [ImageController::class, 'full'])->name('images.full');
     Route::get('/{id}/thumb', [ImageController::class, 'thumb'])->name('images.thumb');
 });
 
