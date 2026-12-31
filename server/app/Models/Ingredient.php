@@ -470,7 +470,7 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     public function onlyRootIngredients(Builder $query, int $barId): void
     {
         $query->whereNull('parent_ingredient_id')->whereExists(function ($query) use ($barId) {
-            $query->select('1')
+            $query->selectRaw('1')
                 ->from('ingredients as children')
                 ->where('children.bar_id', $barId)
                 ->whereColumn('children.parent_ingredient_id', 'ingredients.id');
