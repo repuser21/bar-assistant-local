@@ -523,7 +523,7 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
                 $join->on('ingredients.id', '=', 'bi.ingredient_id')
                     ->on('ingredients.bar_id', '=', 'bi.bar_id');
             })
-            ->addSelect(DB::raw('CASE WHEN bi.id IS NOT NULL THEN true ELSE false END AS in_bar_shelf'))
+            ->addSelect(DB::raw('MAX(CASE WHEN bi.id IS NOT NULL THEN 1 ELSE 0 END) AS in_bar_shelf'))
             ->groupBy('ingredients.id');
     }
 
