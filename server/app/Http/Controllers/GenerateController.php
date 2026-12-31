@@ -89,7 +89,7 @@ class GenerateController extends Controller
             ->where('bar_id', bar()->id)
             ->where(function ($query) use ($cocktailId) {
                 $query->where('slug', $cocktailId)
-                    ->orWhere('id', $cocktailId);
+                    ->when(is_numeric($cocktailId), fn ($q) => $q->orWhere('id', $cocktailId));
             })
             ->firstOrFail();
 
@@ -206,7 +206,7 @@ class GenerateController extends Controller
             ->where('bar_id', bar()->id)
             ->where(function ($query) use ($cocktailId) {
                 $query->where('slug', $cocktailId)
-                    ->orWhere('id', $cocktailId);
+                    ->when(is_numeric($cocktailId), fn ($q) => $q->orWhere('id', $cocktailId));
             })
             ->with('glass')
             ->firstOrFail();

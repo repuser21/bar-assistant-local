@@ -22,7 +22,7 @@ class BarController extends Controller
     #[BAO\NotFoundResponse]
     public function show(string $slugOrId): BarResource
     {
-        $bar = Bar::where('slug', $slugOrId)->orWhere('id', $slugOrId)->firstOrFail();
+        $bar = Bar::where('slug', $slugOrId)->when(is_numeric($slugOrId), fn ($query) => $query->orWhere('id', $slugOrId))->firstOrFail();
         if (!$bar->isPublic() && !$bar->menu->is_enabled) {
             abort(404);
         }

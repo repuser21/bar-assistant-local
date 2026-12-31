@@ -150,7 +150,7 @@ class CocktailController extends Controller
     public function show(string $idOrSlug, Request $request): JsonResource
     {
         $cocktail = Cocktail::where('slug', $idOrSlug)
-            ->orWhere('id', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->withRatings($request->user()->id)
             ->firstOrFail();
 
@@ -529,7 +529,7 @@ class CocktailController extends Controller
     public function copy(string $idOrSlug, CocktailService $cocktailService, ImageUploadService $imageUploadService, ImageService $imageService, ImageStorageService $imageStorage, Request $request): Response
     {
         $cocktail = Cocktail::where('slug', $idOrSlug)
-            ->orWhere('id', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail) && $request->user()->cannot('create', Cocktail::class)) {
@@ -581,7 +581,7 @@ class CocktailController extends Controller
     public function prices(Request $request, string $idOrSlug): JsonResource
     {
         $cocktail = Cocktail::where('slug', $idOrSlug)
-            ->orWhere('id', $idOrSlug)
+            ->when(is_numeric($idOrSlug), fn ($query) => $query->orWhere('id', $idOrSlug))
             ->firstOrFail()
             ->load(['ingredients.ingredient.prices.priceCategory']);
 

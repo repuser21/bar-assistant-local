@@ -55,7 +55,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function index(Request $request, string $slugOrId): JsonResource
     {
-        $bar = Bar::where('slug', $slugOrId)->orWhere('id', $slugOrId)->firstOrFail();
+        $bar = Bar::where('slug', $slugOrId)->when(is_numeric($slugOrId), fn ($query) => $query->orWhere('id', $slugOrId))->firstOrFail();
         if (!$bar->isPublic()) {
             abort(404);
         }
@@ -111,7 +111,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function show(string $barId, string $cocktailSlug): CocktailResource
     {
-        $bar = Bar::where('slug', $barId)->orWhere('id', $barId)->firstOrFail();
+        $bar = Bar::where('slug', $barId)->when(is_numeric($barId), fn ($query) => $query->orWhere('id', $barId))->firstOrFail();
         if (!$bar->isPublic()) {
             abort(404);
         }
