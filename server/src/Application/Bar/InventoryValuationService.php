@@ -7,6 +7,7 @@ namespace BarAssistant\Application\Bar;
 use DateTimeImmutable;
 use BarAssistant\Domain\Bar\BarId;
 use BarAssistant\Domain\Common\Unit;
+use BarAssistant\Domain\Bar\StockLevel;
 use BarAssistant\Domain\Bar\PourCost;
 use BarAssistant\Domain\Common\Price;
 use BarAssistant\Domain\Bar\CountingSessionId;
@@ -108,10 +109,7 @@ final readonly class InventoryValuationService
             throw new EntityNotFoundException('The bar was not found');
         }
 
-        $stocked = array_values(array_filter(
-            $barInventory->getInStockIngredients(),
-            static fn ($item): bool => $item->stockLevel !== null,
-        ));
+        $stocked = $barInventory->getInStockIngredients();
         $ingredientIds = array_map(static fn ($item): IngredientId => $item->ingredientId, $stocked);
         $prices = $this->ingredientPriceRepository->findByIngredientIds(barId: $barId, ingredientIds: $ingredientIds);
         $currency = $this->resolveCurrency($prices);
@@ -119,11 +117,9 @@ final readonly class InventoryValuationService
         $items = [];
         $totalMinor = 0;
         $totalBottles = 0;
+        $defaultStockLevel = StockLevel::create(quantity: 0.0, units: Unit::from('ml'));
         foreach ($stocked as $item) {
-            $stockLevel = $item->stockLevel;
-            if ($stockLevel === null) {
-                continue;
-            }
+            $stockLevel = $item->stockLevel ?? $defaultStockLevel;
 
             $totalBottles += $stockLevel->bottleCount ?? 0;
 

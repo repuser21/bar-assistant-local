@@ -38,13 +38,10 @@ final readonly class CountingSessionService
             throw new DomainException('A counting session is already open for this bar');
         }
 
+        $defaultStockLevel = StockLevel::create(quantity: 0.0, units: Unit::from('ml'));
         $session = CountingSession::create(barId: $barId, name: $name, startedAt: new DateTimeImmutable());
         foreach ($barInventory->getInStockIngredients() as $item) {
-            if ($item->stockLevel === null) {
-                continue;
-            }
-
-            $session->addItem(ingredientId: $item->ingredientId, openingLevel: $item->stockLevel);
+            $session->addItem(ingredientId: $item->ingredientId, openingLevel: $item->stockLevel ?? $defaultStockLevel);
         }
 
         return $this->countingSessionRepository->save($session);
