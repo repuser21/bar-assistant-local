@@ -29,7 +29,7 @@ final readonly class IngredientService
             ->where('sort', 1)
             ->where('cocktails.bar_id', $barId)
             ->groupBy('cocktail_ingredients.ingredient_id')
-            ->orderBy('cocktails.name', 'desc')
+            ->orderByDesc('cocktails')
             ->get();
     }
 
