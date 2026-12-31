@@ -295,10 +295,10 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return $query->addSelect([
             'average_rating' => Rating::selectRaw('AVG(rating)')
                 ->whereColumn('rateable_id', 'cocktails.id')
-                ->whereColumn('rateable_type', Cocktail::class),
+                ->where('rateable_type', '=', Cocktail::class),
             'user_rating' => Rating::select('rating')
                 ->whereColumn('rateable_id', 'cocktails.id')
-                ->whereColumn('rateable_type', Cocktail::class)
+                ->where('rateable_type', '=', Cocktail::class)
                 ->where('bar_memberships.user_id', $userId)
                 ->join('bar_memberships', 'bar_memberships.id', '=', 'ratings.bar_membership_id'),
         ]);

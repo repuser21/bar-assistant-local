@@ -504,10 +504,10 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         return $query->addSelect([
             'average_rating' => Rating::selectRaw('AVG(rating)')
                 ->whereColumn('rateable_id', 'ingredients.id')
-                ->whereColumn('rateable_type', Ingredient::class),
+                ->where('rateable_type', '=', Ingredient::class),
             'user_rating' => Rating::select('rating')
                 ->whereColumn('rateable_id', 'ingredients.id')
-                ->whereColumn('rateable_type', Ingredient::class)
+                ->where('rateable_type', '=', Ingredient::class)
                 ->where('bar_memberships.user_id', $userId)
                 ->join('bar_memberships', 'bar_memberships.id', '=', 'ratings.bar_membership_id'),
         ]);
