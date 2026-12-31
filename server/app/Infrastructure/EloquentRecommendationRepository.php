@@ -119,7 +119,7 @@ final class EloquentRecommendationRepository implements RecommendationRepository
             ->join('tags', 'tags.id', '=', 'cocktail_tag.tag_id')
             ->whereIn('cocktail_id', $lowRatedCocktails)
             ->groupBy('tags.name')
-            ->having('weight', '>=', 2)
+            ->havingRaw('COUNT(*) >= ?', [2])
             ->limit($limit)
             ->get();
 

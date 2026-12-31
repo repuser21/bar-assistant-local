@@ -75,12 +75,32 @@ final readonly class CocktailService
             ->where('cocktail_ingredients.optional', false)
             ->where('cocktails.bar_id', $barId) // This uses index on table to skip SCAN on whole cocktails table
             ->groupBy('cocktails.id')
-            ->havingRaw('matching_ingredients >= (
+            ->havingRaw('COUNT(DISTINCT CASE
+                    WHEN ingredients.id IN (' . str_repeat('?,', count($ingredientIds) - 1) . '?) THEN ingredients.id
+                    WHEN cocktail_ingredient_substitutes.ingredient_id IN (' . str_repeat('?,', count($ingredientIds) - 1) . '?) THEN ingredients.id
+                    WHEN cocktail_ingredients.is_specified IS FALSE AND EXISTS (
+                        SELECT
+                            1
+                        FROM
+                            ingredients
+                        WHERE
+                            (
+                                ingredients.parent_ingredient_id = cocktail_ingredients.ingredient_id
+                                OR ingredients.materialized_path LIKE (
+                                    SELECT COALESCE(ancestor.materialized_path, \'\') || ancestor.id || \'/%\'
+                                    FROM ingredients AS ancestor
+                                    WHERE ancestor.id = cocktail_ingredients.ingredient_id
+                                )
+                            )
+                            AND ingredients.id IN (' . str_repeat('?,', count($ingredientIds) - 1) . '?)
+                    ) THEN ingredients.id
+                    ELSE NULL
+                END) >= (
                 SELECT COUNT(*)
                 FROM cocktail_ingredients ci2
                 WHERE ci2.cocktail_id = cocktails.id
                 AND ci2.optional = false
-            )');
+            )', [...$ingredientIds, ...$ingredientIds, ...$ingredientIds]);
 
         if ($limit) {
             $query->limit($limit);

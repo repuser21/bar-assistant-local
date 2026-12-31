@@ -177,20 +177,20 @@ final class CocktailQueryFilter extends QueryBuilder
                     $query->whereIn('ci.ingredient_id', $value)->where('sort', '=', 1);
                 }),
                 AllowedFilter::callback('total_ingredients', function ($query, $value) {
-                    $query->having('total_ingredients', '>=', (int) $value);
+                    $query->havingRaw('(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) >= ?', [(int) $value]);
                 }),
                 AllowedFilter::callback('missing_ingredients', function ($query, $value) {
                     if ((int) $value >= 3) {
-                        $query->having('missing_ingredients', '>=', (int) $value);
+                        $query->havingRaw('(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(ui.ingredient_id) >= ?', [(int) $value]);
                     } else {
-                        $query->having('missing_ingredients', (int) $value);
+                        $query->havingRaw('(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(ui.ingredient_id) = ?', [(int) $value]);
                     }
                 }),
                 AllowedFilter::callback('missing_bar_ingredients', function ($query, $value) {
                     if ((int) $value >= 3) {
-                        $query->having('missing_bar_ingredients', '>=', (int) $value);
+                        $query->havingRaw('(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(bi.ingredient_id) >= ?', [(int) $value]);
                     } else {
-                        $query->having('missing_bar_ingredients', (int) $value);
+                        $query->havingRaw('(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(bi.ingredient_id) = ?', [(int) $value]);
                     }
                 }),
                 AllowedFilter::callback('specific_ingredients', function ($query, $value) use ($barMembership) {
