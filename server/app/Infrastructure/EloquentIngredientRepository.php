@@ -191,9 +191,9 @@ final class EloquentIngredientRepository implements IngredientRepository
         foreach ($model->prices as $price) {
             $ingredient->addPrice(
                 priceCategoryId: new PriceCategoryId($price->price_category_id),
-                price: $price->price,
+                price: (float) $price->price,
                 currency: $price->priceCategory->currency,
-                amount: $price->amount,
+                amount: (float) $price->amount,
                 units: $price->units,
                 description: $price->description,
             );
