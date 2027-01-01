@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Infrastructure;
 
 use Throwable;
+use Illuminate\Support\Facades\Log;
 use BarAssistant\Domain\Bar\BarId;
 use Illuminate\Support\Facades\DB;
 use BarAssistant\Domain\Common\ABV;
