@@ -38,7 +38,7 @@ final readonly class InventoryValuationService
     ) {
     }
 
-    public function calculateCOGS(CountingSessionId $id): COGSReport
+    public function calculateCOGS(CountingSessionId $id, ?string $defaultCurrency = null): COGSReport
     {
         $session = $this->countingSessionRepository->findById($id);
         if ($session === null) {
@@ -56,7 +56,7 @@ final readonly class InventoryValuationService
         );
         $prices = $this->ingredientPriceRepository->findByIngredientIds(barId: $barId, ingredientIds: $ingredientIds);
         $categories = $this->ingredientPriceRepository->findCategoryNames(barId: $barId, ingredientIds: $ingredientIds);
-        $currency = $this->resolveCurrency($prices);
+        $currency = $this->resolveCurrency($prices, $defaultCurrency);
 
         $items = [];
         $totalMinor = 0;
@@ -102,7 +102,7 @@ final readonly class InventoryValuationService
         );
     }
 
-    public function calculateSittingValue(BarId $barId): SittingValueReport
+    public function calculateSittingValue(BarId $barId, ?string $defaultCurrency = null): SittingValueReport
     {
         $barInventory = $this->barInventoryRepository->findByBarId($barId);
         if ($barInventory === null) {
@@ -112,7 +112,7 @@ final readonly class InventoryValuationService
         $stocked = $barInventory->getInStockIngredients();
         $ingredientIds = array_map(static fn ($item): IngredientId => $item->ingredientId, $stocked);
         $prices = $this->ingredientPriceRepository->findByIngredientIds(barId: $barId, ingredientIds: $ingredientIds);
-        $currency = $this->resolveCurrency($prices);
+        $currency = $this->resolveCurrency($prices, $defaultCurrency);
 
         $items = [];
         $totalMinor = 0;
@@ -154,7 +154,7 @@ final readonly class InventoryValuationService
      * Cost by category of the most recently closed counting session. Revenue is unknown until POS data exists,
      * so the pour cost percentage is 0 for every category.
      */
-    public function getPourCostAnalytics(BarId $barId): PourCostAnalytics
+    public function getPourCostAnalytics(BarId $barId, ?string $defaultCurrency = null): PourCostAnalytics
     {
         if ($this->barInventoryRepository->findByBarId($barId) === null) {
             throw new EntityNotFoundException('The bar was not found');
@@ -177,7 +177,7 @@ final readonly class InventoryValuationService
             return new PourCostAnalytics(barId: $barId, blendedPourCostPercent: 0.0, categories: []);
         }
 
-        $report = $this->calculateCOGS(id: $sessionId);
+        $report = $this->calculateCOGS(id: $sessionId, defaultCurrency: $defaultCurrency);
 
         $minorByCategory = [];
         foreach ($report->items as $item) {
@@ -226,12 +226,12 @@ final readonly class InventoryValuationService
     /**
      * @param array<int, IngredientPrice> $prices
      */
-    private function resolveCurrency(array $prices): string
+    private function resolveCurrency(array $prices, ?string $defaultCurrency = null): string
     {
         foreach ($prices as $price) {
             return $price->getPrice()->getCurrency();
         }
 
-        return self::FALLBACK_CURRENCY;
+        return $defaultCurrency ?? self::FALLBACK_CURRENCY;
     }
 }

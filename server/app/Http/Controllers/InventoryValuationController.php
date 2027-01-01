@@ -34,7 +34,7 @@ class InventoryValuationController extends Controller
         }
 
         return $this->respond(fn (): JsonResponse => response()->json([
-            'data' => InventoryPresenter::sittingValue($service->calculateSittingValue(new BarId($bar->id))),
+            'data' => InventoryPresenter::sittingValue($service->calculateSittingValue(new BarId($bar->id), $bar->settings['default_currency'] ?? null)),
         ]));
     }
 
@@ -57,7 +57,7 @@ class InventoryValuationController extends Controller
             $sessions->getSession(new BarId($bar->id), new CountingSessionId($sessionId));
 
             return response()->json([
-                'data' => InventoryPresenter::cogs($service->calculateCOGS(new CountingSessionId($sessionId))),
+                'data' => InventoryPresenter::cogs($service->calculateCOGS(new CountingSessionId($sessionId), $bar->settings['default_currency'] ?? null)),
             ]);
         });
     }
@@ -76,7 +76,7 @@ class InventoryValuationController extends Controller
         }
 
         return $this->respond(fn (): JsonResponse => response()->json([
-            'data' => InventoryPresenter::pourCostAnalytics($service->getPourCostAnalytics(new BarId($bar->id))),
+            'data' => InventoryPresenter::pourCostAnalytics($service->getPourCostAnalytics(new BarId($bar->id), $bar->settings['default_currency'] ?? null)),
         ]));
     }
 }
