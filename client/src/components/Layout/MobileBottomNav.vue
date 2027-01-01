@@ -69,6 +69,7 @@ const showMore = ref(false);
 
 const moreItems = computed(() => {
     const items = [
+        { route: "inventory.hub", label: "inventory" },
         { route: "collections.cocktails", label: "collections.title" },
         { route: "calculators.index", label: "calculators.title" },
         { route: "settings", label: "settings" },
@@ -82,7 +83,7 @@ const moreItems = computed(() => {
 });
 
 const isMoreActive = computed(() => {
-    return ["/collections", "/menu", "/calculators", "/settings"].some((path) => route.path.startsWith(path));
+    return ["/inventory", "/collections", "/menu", "/calculators", "/settings"].some((path) => route.path.startsWith(path));
 });
 
 watch(

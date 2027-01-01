@@ -68,6 +68,7 @@
         "shelf-user-help": "Recipes matching ingredients in your shelf can only be managed by you.",
         "bar-shelf-add-success": "Added \"{name}\" to bar shelf",
         "bar-shelf-remove-success": "Removed \"{name}\" from bar shelf",
+        "without-quantity": "without quantity",
         "units-help": "Some features work the best if you use common units. Some recommendations for units are: ml, oz, cl, dashes, barspoon, drops, topup, leaves.",
         "import": "Import ingredients",
         "attach-calculator": "Attach calculator",
@@ -116,6 +117,7 @@
     "actions": "Actions",
     "more": "More",
     "shopping": "Shopping",
+    "inventory": "Inventory",
     "logout": "Logout",
     "profile": "Profile",
     "filename": "File name",
@@ -201,6 +203,7 @@
         "origin-bar": "Historical bar or venue of origin"
     },
     "amount": "Amount",
+    "quantity": "Quantity",
     "units": "Units",
     "imageupload": {
         "browse": "Click here to browse for images.",
