@@ -122,7 +122,7 @@ final class EloquentIngredientHierarchyRepository implements IngredientHierarchy
 
         DB::transaction(function () use ($table, $materializedPathCase, $parentIdCase, $placeholders, $bindings): void {
             DB::update(
-                "UPDATE {$table} SET materialized_path = {$materializedPathCase}, parent_ingredient_id = {$parentIdCase} WHERE bar_id = ? AND id IN ({$placeholders})",
+                "UPDATE {$table} SET materialized_path = {$materializedPathCase}, parent_ingredient_id = ({$parentIdCase})::bigint WHERE bar_id = ? AND id IN ({$placeholders})",
                 $bindings,
             );
         });
