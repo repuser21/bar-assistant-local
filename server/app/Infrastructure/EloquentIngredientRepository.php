@@ -95,7 +95,9 @@ final class EloquentIngredientRepository implements IngredientRepository
             if ($ingredient->getRecordTimestamps()->wasUpdated()) {
                 $ingredientModel->updated_at = $ingredient->getRecordTimestamps()->getUpdatedAt()?->format('Y-m-d H:i:s');
             }
-            $ingredientModel->save();
+            ModelIngredient::withoutSyncingToSearch(function () use ($ingredientModel) {
+                $ingredientModel->save();
+            });
 
             if ($ingredient->isTransient()) {
                 $ingredient = $ingredient->setId(new IngredientId($ingredientModel->id));
@@ -129,6 +131,12 @@ final class EloquentIngredientRepository implements IngredientRepository
             throw $e;
         }
         DB::commit();
+
+        try {
+            $ingredientModel->searchable();
+        } catch (Throwable $e) {
+            Log::warning('Failed to sync ingredient to search index: ' . $e->getMessage());
+        }
 
         if (count($ingredient->getImages()) > 0) {
             $imageModels = ModelImage::findOrFail(array_map(fn (ImageId $img): int => $img->value, $ingredient->getImages()));

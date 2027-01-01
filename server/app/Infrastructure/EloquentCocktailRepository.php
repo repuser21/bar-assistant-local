@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Infrastructure;
 
+use Throwable;
 use Kami\Cocktail\Models\Tag;
+use Illuminate\Support\Facades\Log;
 use BarAssistant\Domain\Bar\BarId;
 use BarAssistant\Domain\Common\ABV;
 use BarAssistant\Domain\Common\Name;
@@ -58,7 +60,9 @@ final class EloquentCocktailRepository implements CocktailRepository
             $model->updated_user_id = $cocktail->getAuthors()->getUpdatedBy()?->value;
             $model->updated_at = $cocktail->getRecordTimestamps()->getUpdatedAt()?->format('Y-m-d H:i:s');
         }
-        $model->save();
+        Model::withoutSyncingToSearch(function () use ($model) {
+            $model->save();
+        });
 
         Model::unguard();
         $currentIngredients = [];
@@ -117,6 +121,12 @@ final class EloquentCocktailRepository implements CocktailRepository
         if (count($cocktail->getImages()) > 0) {
             $imageModels = ModelImage::findOrFail(array_map(fn (ImageId $img): int => $img->value, $cocktail->getImages()));
             $model->attachImages($imageModels);
+        }
+
+        try {
+            $model->searchable();
+        } catch (Throwable $e) {
+            Log::warning('Failed to sync cocktail to search index: ' . $e->getMessage());
         }
 
         return self::map($model);
