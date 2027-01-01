@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace BarAssistant\Domain\Common;
 
 use Brick\Money\Money;
-use Brick\Math\RoundingMode;
 
 final readonly class Price
 {
@@ -20,7 +19,9 @@ final readonly class Price
 
     public static function createFromFloat(float $decimalAmount, string $currency): self
     {
-        return new self(Money::of($decimalAmount, $currency, roundingMode: RoundingMode::UP));
+        $minorUnits = (int) ceil(round($decimalAmount, 4) * 100);
+
+        return new self(Money::ofMinor($minorUnits, $currency));
     }
 
     public function getMoney(): Money
