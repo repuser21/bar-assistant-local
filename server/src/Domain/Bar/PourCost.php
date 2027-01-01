@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace BarAssistant\Domain\Bar;
 
-use Brick\Math\RoundingMode;
 use BarAssistant\Domain\Common\Price;
 use BarAssistant\Domain\Common\AmountWithUnits;
 use BarAssistant\Domain\Exception\DomainException;
@@ -30,13 +29,11 @@ final readonly class PourCost
             $pourInPriceUnits = $pourAmount->convertTo(toUnits: $priceAmount->units);
         }
 
-        $money = $ingredientPrice->getMoney()->multipliedBy(
-            that: $pourInPriceUnits->amountMin / $priceAmount->amountMin,
-            roundingMode: RoundingMode::HALF_UP,
-        );
+        $ratio = $pourInPriceUnits->amountMin / $priceAmount->amountMin;
+        $minorAmount = (int) round($ingredientPrice->getAsMinor() * $ratio);
 
         return new self(Price::createFromMinor(
-            amountInMinor: $money->getMinorAmount()->toInt(),
+            amountInMinor: $minorAmount,
             currency: $ingredientPrice->getCurrency(),
         ));
     }

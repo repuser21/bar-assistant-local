@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use Brick\Math\RoundingMode;
+use Brick\Money\Money;
 use OpenApi\Attributes as OAT;
-use Brick\Money\Context\DefaultContext;
 use Kami\Cocktail\Models\CocktailIngredient;
 use Kami\Cocktail\Models\ValueObjects\Price;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -47,11 +46,14 @@ class CocktailPriceResource extends JsonResource
                 return null;
             }
 
+            $pricePerUnit = $minIngredientPrice->getPricePerUnit($cocktailIngredient->units);
+            $pricePerUse = $cocktailIngredient->getConvertedPricePerUse($this->priceCategory);
+
             return [
                 'units' => $minIngredientPrice->getAmount()->units,
                 'ingredient' => new IngredientBasicResource($cocktailIngredient->ingredient),
-                'price_per_unit' => new PriceResource(Price::fromMoney($minIngredientPrice->getPricePerUnit($cocktailIngredient->units)->to(new DefaultContext(), RoundingMode::DOWN))),
-                'price_per_use' => new PriceResource(Price::fromMoney($cocktailIngredient->getConvertedPricePerUse($this->priceCategory)->to(new DefaultContext(), RoundingMode::DOWN))),
+                'price_per_unit' => new PriceResource(Price::fromMoney(Money::ofMinor((int) floor($pricePerUnit->getMinorAmount()->toInt()), $pricePerUnit->getCurrency()))),
+                'price_per_use' => new PriceResource(Price::fromMoney(Money::ofMinor((int) floor($pricePerUse->getMinorAmount()->toInt()), $pricePerUse->getCurrency()))),
             ];
         })->filter()->values();
 

@@ -8,7 +8,6 @@ use Carbon\Carbon;
 use Brick\Money\Money;
 use Kami\Cocktail\Utils;
 use Illuminate\Support\Str;
-use Brick\Math\RoundingMode;
 use Laravel\Scout\Searchable;
 use Spatie\Sluggable\HasSlug;
 use Kami\RecipeUtils\Converter;
@@ -16,7 +15,6 @@ use Symfony\Component\Uid\Ulid;
 use Kami\RecipeUtils\AmountValue;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
-use Brick\Money\Context\DefaultContext;
 use Illuminate\Database\Eloquent\Builder;
 use Kami\RecipeUtils\UnitConverter\Units;
 use Kami\Cocktail\Models\Concerns\HasNotes;
@@ -414,7 +412,9 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
             $totalPrice = $totalPrice->plus($pricePerPour);
         }
 
-        return $totalPrice->to(new DefaultContext(), RoundingMode::DOWN);
+        $minorAmount = (int) floor($totalPrice->getMinorAmount()->toInt());
+
+        return Money::ofMinor($minorAmount, $totalPrice->getCurrency());
     }
 
     public function loadDefaultRelations(): self
