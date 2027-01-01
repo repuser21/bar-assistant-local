@@ -145,6 +145,7 @@ final readonly class InventoryValuationService
             barId: $barId,
             totalValue: Price::createFromMinor(amountInMinor: $totalMinor, currency: $currency),
             totalBottles: $totalBottles,
+            totalItems: count($items),
             items: $items,
             generatedAt: new DateTimeImmutable(),
         );

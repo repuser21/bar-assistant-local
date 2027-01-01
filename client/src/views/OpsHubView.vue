@@ -28,7 +28,8 @@ const pinnedLinks = computed(() => links.filter(l => l.pinned));
 onMounted(async () => {
     await ops.run(async () => {
         low.value = (await ops.getInventory()).data;
-        total.value = (await ops.getValuation()).data.items.length;
+        const val = (await ops.getValuation()).data;
+        total.value = val.total_items ?? val.items.length;
         await ops.loadNames();
     });
 });
@@ -60,7 +61,7 @@ const lowCount = computed(() => low.value.filter(i => parStatus(i) === "low").le
         </div>
 
         <div class="ops-kpi-grid">
-            <OpsKpiCard label="Total Items" :value="total" materialIcon="inventory_2" accent="primary" />
+            <OpsKpiCard label="SKUs in Stock" :value="total" materialIcon="inventory_2" accent="primary" />
             <OpsKpiCard label="Low Stock" :value="lowCount" materialIcon="warning" accent="low" />
             <OpsKpiCard label="Critical" :value="criticalCount" materialIcon="error" accent="critical" />
             <OpsKpiCard label="At Par" :value="total - low.length" materialIcon="check_circle" accent="ok" />

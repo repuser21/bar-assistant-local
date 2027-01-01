@@ -17,6 +17,7 @@ final readonly class SittingValueReport
         public BarId $barId,
         public Price $totalValue,
         public int $totalBottles,
+        public int $totalItems,
         public array $items,
         public DateTimeImmutable $generatedAt,
     ) {

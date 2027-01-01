@@ -600,6 +600,11 @@ const varianceSummary = computed(() => {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    position: sticky;
+    bottom: 1rem;
+    z-index: 10;
+    background: var(--ops-primary);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .audit-variance {

@@ -128,6 +128,7 @@ final class InventoryPresenter
             'bar_id' => $report->barId->value,
             'total_value' => self::price($report->totalValue),
             'total_bottles' => $report->totalBottles,
+            'total_items' => $report->totalItems,
             'items' => $items,
             'generated_at' => self::date($report->generatedAt),
         ];
