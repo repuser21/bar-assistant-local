@@ -342,11 +342,11 @@ function favorite() {
 
 async function addMissingIngredients() {
     const postData = {
-        ingredients: missingIngredientIds.value.map((id) => ({ id: id, quantity: 1 })),
+        ingredients: missingIngredientIds.value.map((id) => id),
     };
 
     isLoading.value = true;
-    BarAssistantClient.addToShoppingList(appState.user.id, postData)
+    BarAssistantClient.addToBarShelf(appState.bar.id, postData)
         .then(async () => {
             toast.default(t("cocktail.ingredients-added-success", { total: missingIngredientIds.value.length }));
             await fetchShoppingList();

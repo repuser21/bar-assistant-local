@@ -129,6 +129,9 @@ checkServerStatus();
                         <RouterLink v-if="registrationAllowed" class="button button--outline" :to="{ name: 'register' }">{{ t("register") }}</RouterLink>
                         <button type="submit" class="button button--dark" style="margin-left: 5px">{{ t("login") }}</button>
                     </div>
+                    <div class="login-page__guest-link">
+                        <RouterLink :to="{ name: 'bars.menu', params: { slug: '1' } }">Browse menu as guest</RouterLink>
+                    </div>
                 </template>
                 <template v-if="providers && enabledProviders.length > 0">
                     <div class="login-or-separator" v-if="server?.is_password_login_enabled ?? true">
@@ -182,6 +185,11 @@ checkServerStatus();
     text-align: right;
     justify-content: end;
     display: flex;
+}
+
+.login-page__guest-link {
+    text-align: center;
+    font-size: 0.9rem;
 }
 
 .login-or-separator {

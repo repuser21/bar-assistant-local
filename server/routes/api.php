@@ -289,6 +289,7 @@ Route::middleware($apiMiddleware)->group(function () {
             Route::get('/{sessionId}', [CountingSessionController::class, 'show'])->middleware(['ability:*']);
             Route::put('/{sessionId}/items/{ingredientId}', [CountingSessionController::class, 'recordCount'])->middleware(['ability:*']);
             Route::post('/{sessionId}/close', [CountingSessionController::class, 'close'])->middleware(['ability:*']);
+            Route::delete('/{sessionId}', [CountingSessionController::class, 'destroy'])->middleware(['ability:*']);
         });
 
         Route::prefix('/{id}/waste-logs')->middleware(['ability:*'])->group(function () {

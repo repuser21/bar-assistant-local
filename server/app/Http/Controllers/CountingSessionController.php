@@ -136,4 +136,25 @@ class CountingSessionController extends Controller
             'data' => InventoryPresenter::varianceReport($service->closeSession(new BarId($bar->id), new CountingSessionId($sessionId))),
         ]));
     }
+
+    #[OAT\Delete(path: '/bars/{id}/counting-sessions/{sessionId}', tags: ['Bar inventory'], operationId: 'deleteCountingSession', summary: 'Delete counting session', description: 'Deletes an open counting session without generating a variance report', parameters: [
+        new BAO\Parameters\DatabaseIdParameter(),
+        new OAT\Parameter(name: 'sessionId', in: 'path', required: true, schema: new OAT\Schema(type: 'integer')),
+    ])]
+    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[BAO\NotAuthorizedResponse]
+    #[BAO\NotFoundResponse]
+    public function destroy(Request $request, CountingSessionService $service, int $id, int $sessionId): JsonResponse
+    {
+        $bar = Bar::findOrFail($id);
+        if ($request->user()->cannot('manageShelf', $bar)) {
+            abort(403);
+        }
+
+        return $this->respond(function () use ($service, $bar, $sessionId): JsonResponse {
+            $service->deleteSession(new BarId($bar->id), new CountingSessionId($sessionId));
+
+            return response()->json(null, 204);
+        });
+    }
 }

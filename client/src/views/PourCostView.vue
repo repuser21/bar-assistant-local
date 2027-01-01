@@ -204,7 +204,11 @@ const depletionData = computed(() => {
                     </div>
                     <span class="pc-depletion__value">{{ item.formatted }}</span>
                 </div>
-                <div v-if="!depletionData.length" class="pc-empty-state">
+                <div v-if="ops.loading.value" class="pc-empty-state">
+                    <span class="material-icon">hourglass_empty</span>
+                    <span>Loading depletion data…</span>
+                </div>
+                <div v-else-if="!depletionData.length" class="pc-empty-state">
                     <span class="material-icon">info</span>
                     <span>No depletion data available for this period.</span>
                 </div>
@@ -221,7 +225,11 @@ const depletionData = computed(() => {
                 <span class="pc-section__meta">latest closed session</span>
             </div>
 
-            <div v-if="!cogs" class="pc-empty-state ops-card">
+            <div v-if="ops.loading.value" class="pc-empty-state ops-card">
+                <span class="material-icon">hourglass_empty</span>
+                <span>Loading COGS data…</span>
+            </div>
+            <div v-else-if="!cogs" class="pc-empty-state ops-card">
                 <span class="material-icon">assignment</span>
                 <span>Close a counting session to see COGS breakdown.</span>
             </div>

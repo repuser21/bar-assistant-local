@@ -78,6 +78,17 @@ final class EloquentCountingSessionRepository implements CountingSessionReposito
         return $sessions;
     }
 
+    public function delete(CountingSessionId $id): void
+    {
+        DB::transaction(function () use ($id): void {
+            $model = Model::find($id->value);
+            if ($model !== null) {
+                $model->items()->delete();
+                $model->delete();
+            }
+        });
+    }
+
     private function map(Model $model): CountingSession
     {
         $items = [];

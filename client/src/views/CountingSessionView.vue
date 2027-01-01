@@ -56,6 +56,18 @@ async function close() {
     });
 }
 
+async function discard() {
+    if (!session.value) return;
+    if (!confirm("Discard this counting session? All recorded counts will be lost.")) return;
+    const id = session.value.id;
+    await ops.run(async () => {
+        await ops.deleteSession(id);
+        session.value = null;
+        closing.value = {};
+        activeIndex.value = 0;
+    });
+}
+
 const activeItem = computed(() => session.value?.items[activeIndex.value] ?? null);
 
 const counted = computed(() => {
@@ -225,10 +237,16 @@ const varianceSummary = computed(() => {
                 </div>
             </div>
 
-            <button type="button" class="ops-button audit-close-btn" :disabled="ops.loading.value" @click="close">
-                <span class="material-icon">fact_check</span>
-                Close Session & Generate Report
-            </button>
+            <div class="audit-action-buttons">
+                <button type="button" class="ops-button ops-button--secondary audit-discard-btn" :disabled="ops.loading.value" @click="discard">
+                    <span class="material-icon">delete_outline</span>
+                    Discard Session
+                </button>
+                <button type="button" class="ops-button audit-close-btn" :disabled="ops.loading.value" @click="close">
+                    <span class="material-icon">fact_check</span>
+                    Close Session & Generate Report
+                </button>
+            </div>
         </template>
 
         <!-- Variance report -->
@@ -591,18 +609,32 @@ const varianceSummary = computed(() => {
     color: var(--ops-text-muted);
 }
 
+.audit-action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    position: sticky;
+    bottom: 1rem;
+    z-index: 10;
+    margin-top: 0.5rem;
+}
+.audit-discard-btn {
+    flex: 0 0 auto;
+    padding: 0.875rem 1.25rem;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ops-critical);
+    border-color: var(--ops-critical);
+}
 .audit-close-btn {
-    width: 100%;
+    flex: 1;
     padding: 0.875rem;
     font-size: 1rem;
-    margin-top: 0.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    position: sticky;
-    bottom: 1rem;
-    z-index: 10;
     background: var(--ops-primary);
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
 }

@@ -143,6 +143,7 @@ export function useInventoryOps() {
         getSession: (id: number) => opsRequest<{ data: Session }>("GET", barPath(`/counting-sessions/${id}`)),
         recordCount: (id: number, ingredientId: number, stock: Stock) => opsRequest<{ data: Session }>("PUT", barPath(`/counting-sessions/${id}/items/${ingredientId}`), stock),
         closeSession: (id: number) => opsRequest<{ data: Variance }>("POST", barPath(`/counting-sessions/${id}/close`)),
+        deleteSession: (id: number) => opsRequest<void>("DELETE", barPath(`/counting-sessions/${id}`)),
         listWaste: () => opsRequest<{ data: Waste[] }>("GET", barPath("/waste-logs")),
         logWaste: (body: Record<string, unknown>) => opsRequest<{ data: Waste }>("POST", barPath("/waste-logs"), body),
         deleteWaste: (id: number) => opsRequest<void>("DELETE", barPath(`/waste-logs/${id}`)),

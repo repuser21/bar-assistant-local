@@ -71,7 +71,11 @@ const lowCount = computed(() => low.value.filter(i => parStatus(i) === "low").le
             <h2 class="ops-hub__heading">Par Alerts</h2>
             <span class="ops-hub__section-count">{{ low.length }} items</span>
         </div>
-        <div v-if="low.length === 0" class="ops-hub__empty">
+        <div v-if="ops.loading.value" class="ops-hub__empty">
+            <span class="material-icon ops-hub__empty-icon">hourglass_empty</span>
+            <span>Loading inventory data…</span>
+        </div>
+        <div v-else-if="low.length === 0" class="ops-hub__empty">
             <span class="material-icon ops-hub__empty-icon">check_circle</span>
             <span>All ingredients are at par.</span>
         </div>

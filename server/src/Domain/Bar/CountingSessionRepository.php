@@ -19,4 +19,6 @@ interface CountingSessionRepository
      * @return CountingSession[]
      */
     public function findByBarId(BarId $barId): array;
+
+    public function delete(CountingSessionId $id): void;
 }

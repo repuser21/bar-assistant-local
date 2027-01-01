@@ -364,7 +364,11 @@ const breakageColumns = [
                     </select>
                 </div>
 
-                <div v-if="varianceRows.length === 0" class="rpt-empty">
+                <div v-if="ops.loading.value" class="rpt-empty">
+                    <span class="material-icon rpt-empty__icon">hourglass_empty</span>
+                    <p>Loading variance data…</p>
+                </div>
+                <div v-else-if="varianceRows.length === 0" class="rpt-empty">
                     <span class="material-icon rpt-empty__icon">trending_flat</span>
                     <p>No variance data yet. Close a counting session to generate variance reports.</p>
                 </div>
@@ -437,7 +441,11 @@ const breakageColumns = [
             </div>
 
             <div v-if="activeTab === 'low-stock'">
-                <div v-if="lowStockRows.length === 0" class="rpt-empty">
+                <div v-if="ops.loading.value" class="rpt-empty">
+                    <span class="material-icon rpt-empty__icon">hourglass_empty</span>
+                    <p>Loading stock data…</p>
+                </div>
+                <div v-else-if="lowStockRows.length === 0" class="rpt-empty">
                     <span class="material-icon rpt-empty__icon">check_circle</span>
                     <p>All items are above reorder levels.</p>
                 </div>
@@ -449,7 +457,11 @@ const breakageColumns = [
             </div>
 
             <div v-if="activeTab === 'dead'">
-                <div v-if="deadRows.length === 0" class="rpt-empty">
+                <div v-if="ops.loading.value" class="rpt-empty">
+                    <span class="material-icon rpt-empty__icon">hourglass_empty</span>
+                    <p>Loading inventory data…</p>
+                </div>
+                <div v-else-if="deadRows.length === 0" class="rpt-empty">
                     <span class="material-icon rpt-empty__icon">verified</span>
                     <p>No dead inventory detected. All items have stock.</p>
                 </div>
@@ -457,7 +469,11 @@ const breakageColumns = [
             </div>
 
             <div v-if="activeTab === 'breakages'">
-                <div v-if="breakageRows.length === 0" class="rpt-empty">
+                <div v-if="ops.loading.value" class="rpt-empty">
+                    <span class="material-icon rpt-empty__icon">hourglass_empty</span>
+                    <p>Loading breakage data…</p>
+                </div>
+                <div v-else-if="breakageRows.length === 0" class="rpt-empty">
                     <span class="material-icon rpt-empty__icon">thumb_up</span>
                     <p>No breakage incidents recorded.</p>
                 </div>

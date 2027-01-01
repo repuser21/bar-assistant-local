@@ -11,6 +11,7 @@ use BarAssistant\Domain\Bar\StockLevel;
 use BarAssistant\Domain\Bar\VarianceReport;
 use BarAssistant\Domain\Bar\CountingSession;
 use BarAssistant\Domain\Bar\CountingSessionId;
+use BarAssistant\Domain\Bar\CountingSessionStatus;
 use BarAssistant\Domain\Bar\VarianceReportItem;
 use BarAssistant\Domain\Ingredient\IngredientId;
 use BarAssistant\Domain\Exception\DomainException;
@@ -122,6 +123,17 @@ final readonly class CountingSessionService
         }
 
         return $this->countingSessionRepository->findByBarId($barId);
+    }
+
+    public function deleteSession(BarId $barId, CountingSessionId $sessionId): void
+    {
+        $session = $this->getSession(barId: $barId, sessionId: $sessionId);
+
+        if ($session->getStatus() !== CountingSessionStatus::Open) {
+            throw new DomainException('Only open counting sessions can be deleted');
+        }
+
+        $this->countingSessionRepository->delete($sessionId);
     }
 
     /**
